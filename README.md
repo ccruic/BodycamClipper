@@ -22,13 +22,12 @@ speaker models are bundled with the app and work offline, so the footage never l
   automatically (Speaker 1, Speaker 2, ...), and you can rename them or move words to another
   speaker. Where people talk over each other, it's marked.
 - **Click a word to jump the video there.** The transcript follows along as the video plays.
-- **A waveform coloured by speaker**, with zoom, so you can see at a glance who talks when.
+- **A waveform colored by speaker**, so you can see at a glance who talks when.
 - **Clip Video**: select words (or drag on the waveform) and save that part as a video clip,
   optionally with a PDF transcript of just that part, timed from the start of the clip.
-- **Collection**: import whole folders, transcribe everything in the background (one at a time,
-  shortest first; it carries on after a restart), and **search across all your footage**:
+- **Collection**: import whole folders, transcribe everything in the background, and **search across all your footage**:
   `Bob, store` finds every video where both were said, with the count and context for each.
-- **Bodyworn Camera #** for each video. It appears in search, exports and copied text.
+- **Bodyworn Camera Numbers** for each video so you can quicklyl identify cameras and officers in video/text. It appears in search, exports   and copied text.
 - **Copy** a selection with its camera number and times, ready to paste into a report:
   `[BWC-09278 05:13-06:29] lazy brown dog`.
 - **Export** transcripts as PDF or TXT, with speakers, times, camera number and page numbers.
@@ -80,15 +79,14 @@ Speech-to-text and speaker detection run at the same time. Rough times for **one
 - **Mac (M1 or later):** about 10–15 minutes.
 - **Windows:** speech-to-text uses the graphics card where it can (NVIDIA, AMD or Intel), but
   speaker detection runs on the processor, so expect roughly 30–40 minutes on a typical laptop.
-  **Options → Speaker detection → Faster** roughly halves that, and is slightly less accurate
+  **Options → Speaker detection → Faster** roughly halves that, but is less accurate, especially
   when there are many brief speakers.
 
 Transcripts are saved, so re-opening a video is instant.
 
 ## Privacy
 
-- Audio and video are processed only on your computer. The app's engine listens only on
-  `127.0.0.1` (your own computer) and makes no internet connections when transcribing.
+- Audio and video are processed only on your computer. The app's engine makes no internet connections when transcribing.
 - Usage statistics in the speaker-detection library are switched off.
 - Your Collection and transcripts are stored in a `.transcript-editor` folder in your home
   folder. Uninstalling the app keeps them; delete that folder to remove them.
@@ -104,7 +102,7 @@ check anything important against the video itself before relying on it.
 | Part | What | Runs on |
 |---|---|---|
 | Speech-to-text | [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) (int8 ONNX), with native word timestamps | Windows: graphics card through DirectML, else the processor. Mac: the processor |
-| Speaker detection | [pyannote speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) (pyannote.audio 4) | Windows: the processor. Mac: the Apple graphics |
+| Speaker detection | [pyannote speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) (pyannote.audio 4) | Windows: the processor. Mac:  Apple graphics |
 | Video and audio | [FFmpeg](https://ffmpeg.org) | |
 | App | Electron, React, TypeScript; Python engine (FastAPI) on 127.0.0.1 | |
 
