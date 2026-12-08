@@ -130,6 +130,9 @@ cd "$ROOT/desktop"
 npm install --no-audit --no-fund
 node -e "require('electron')" >/dev/null 2>&1 || bash "$ROOT/fix-electron.sh"
 npm run build
+# Signing opens the bundle's ~30,000 files concurrently; macOS's default limit (256) is too low
+ulimit -n 65536 2>/dev/null || ulimit -n 10240 2>/dev/null || true
+echo "  open-file limit: $(ulimit -n)"
 VER=()
 [ -z "${APP_VERSION:-}" ] || VER=("-c.extraMetadata.version=$APP_VERSION")
 npx --no-install electron-builder --mac dmg --arm64 --publish never ${VER[@]+"${VER[@]}"}
