@@ -1,0 +1,25 @@
+Bodycam Clipper includes the following third-party components.
+
+AI models (bundled, run locally; no audio leaves this computer)
+---------------------------------------------------------------
+NVIDIA Parakeet TDT 0.6B v3 (speech-to-text), ONNX export by istupakov
+  https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+  https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx
+  License: Creative Commons Attribution 4.0 (CC-BY-4.0), (c) NVIDIA.
+
+pyannote speaker-diarization-community-1 (speaker detection)
+  https://huggingface.co/pyannote/speaker-diarization-community-1
+  License: Creative Commons Attribution 4.0 (CC-BY-4.0), (c) pyannoteAI.
+
+Software
+--------
+FFmpeg (ffmpeg, ffprobe): https://ffmpeg.org. Windows: build by gyan.dev
+  (https://www.gyan.dev/ffmpeg/builds/). Mac: static Apple Silicon builds by osxexperts.net, as
+  packaged in the npm packages @ffmpeg-installer/darwin-arm64 and @ffprobe-installer/darwin-arm64.
+  Licensed under the GNU General Public License (v3 on Windows; v2 or later on Mac); the source
+  code is available from https://ffmpeg.org/download.html. Included as separate programs, unmodified,
+  run by the app as separate processes.
+Python (https://www.python.org): Python Software Foundation License.
+PyTorch, pyannote.audio, ONNX Runtime (DirectML on Windows), onnx-asr, FastAPI, Uvicorn, ReportLab, NumPy and
+  their dependencies: see each package's license in its *.dist-info folder under the python folder.
+Electron (https://www.electronjs.org): MIT License.

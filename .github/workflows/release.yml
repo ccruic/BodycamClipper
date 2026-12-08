@@ -1,0 +1,74 @@
+name: Build installers
+
+# Runs when a release is published on GitHub (tag like v1.0.0): builds the Mac and Windows
+# installers and attaches them to that release. Can also be started by hand (Actions tab), which
+# keeps the installers as downloadable workflow artifacts instead.
+#
+# Needs one repository secret, HF_TOKEN: a Hugging Face read token from an account that has
+# accepted the terms of pyannote/speaker-diarization-community-1 (used only to download the model).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version from the release tag
+        if: github.event_name == 'release'
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Build the Mac app
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: bash build/mac/build.sh
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" build/out/*.dmg --clobber
+      - if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: build/out/*.dmg
+          retention-days: 7
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version from the release tag
+        if: github.event_name == 'release'
+        shell: bash
+        run: echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Build the Windows installer
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        shell: pwsh
+        run: ./build/windows/build.ps1
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: gh release upload "$GITHUB_REF_NAME" build/out/*.exe --clobber
+      - if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: build/out/*.exe
+          retention-days: 7

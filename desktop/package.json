@@ -1,0 +1,127 @@
+{
+  "name": "transcript-editor",
+  "productName": "Bodycam Clipper",
+  "private": true,
+  "version": "1.0.0",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && cross-env TE_DEV=1 electron .",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "cross-env": "^7.0.3",
+    "electron": "^33.0.0",
+    "typescript": "^5.5.4",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "app.bodycam-clipper",
+    "productName": "Bodycam Clipper",
+    "directories": {
+      "output": "../build/out",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "renderer/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../build/stage/python",
+        "to": "python",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../build/stage/backend",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../build/stage/models",
+        "to": "models",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../build/stage/ffmpeg",
+        "to": "ffmpeg",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "../build/stage/licenses",
+        "to": "licenses",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "fileAssociations": [
+      {
+        "ext": "case",
+        "name": "Bodycam Clipper Case",
+        "description": "Bodycam Clipper case",
+        "role": "Editor"
+      }
+    ],
+    "asar": true,
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "notarize": false,
+      "category": "public.app-category.video",
+      "identity": "-",
+      "artifactName": "Bodycam-Clipper-${version}-mac-arm64.${ext}",
+      "icon": "build/icon.icns"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "Bodycam Clipper",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bodycam Clipper",
+      "artifactName": "Bodycam-Clipper-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.png"
+    }
+  },
+  "description": "Transcribe bodyworn camera footage and clip it, on this computer.",
+  "author": "Bodycam Clipper",
+  "license": "MIT"
+}

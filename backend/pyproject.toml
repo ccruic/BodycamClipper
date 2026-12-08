@@ -1,0 +1,31 @@
+[project]
+name = "transcript-editor-engine"
+version = "0.0.1"
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  # ASR: Parakeet TDT 0.6B v3 — MLX on Apple Silicon, ONNX Runtime elsewhere (Windows)
+  "parakeet-mlx>=0.4; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "onnx-asr[cpu,hub]>=0.7; sys_platform != 'darwin' or platform_machine != 'arm64'",
+  # Diarization (PyTorch; MPS on Mac, CUDA/CPU on Windows)
+  "pyannote.audio>=4.0",
+  "reportlab>=4.2",
+  "numpy",
+  "httpx>=0.27",   # used by scripts/engine_check.py
+]
+
+[project.optional-dependencies]
+whisper = [   # phase 2 fallback engine
+  "mlx-whisper; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "faster-whisper>=1.1; sys_platform != 'darwin' or platform_machine != 'arm64'",
+]
+windows-gpu = ["onnx-asr[gpu,hub]>=0.7"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+te-engine = "app.main:run"
+
+[tool.ruff]
+line-length = 100

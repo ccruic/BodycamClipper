@@ -1,0 +1,4 @@
+# Benchmark deps — macOS on Apple Silicon, Python 3.12 recommended
+parakeet-mlx>=0.4
+pyannote.audio>=4.0
+numpy
