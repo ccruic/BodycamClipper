@@ -98,8 +98,10 @@ class ParakeetONNXTranscriber:
                 model = onnx_asr.load_model(config.PARAKEET_ONNX_MODEL, path, quantization="int8",
                                             providers=providers).with_timestamps()
                 model.recognize(np.zeros(16_000, dtype=np.float32), sample_rate=16_000)   # test run
-                self.model, self.device = model, providers[0]
-                log.info("speech-to-text on %s", providers[0])
+                # ONNX Runtime quietly drops to the CPU when a graphics card has no usable device
+                # (e.g. no DirectX 12 adapter), so report where it actually runs
+                self.model, self.device = model, _session_provider(model) or providers[0]
+                log.info("speech-to-text on %s", self.device)
                 return
             except Exception as e:  # noqa: BLE001 - a card that can't run it: try the next option
                 log.warning("speech-to-text: %s failed (%s), trying the next option", providers[0], e)
@@ -117,6 +119,21 @@ class ParakeetONNXTranscriber:
                 out += tokens_to_words(tokens, sent)
                 tokens, sent = [], sent + 1
         return out + tokens_to_words(tokens, sent)
+
+
+def _session_provider(obj, depth: int = 0, seen: set | None = None) -> str | None:
+    """The first execution provider of the first ONNX Runtime session found inside an onnx-asr model."""
+    import onnxruntime as rt
+    seen = set() if seen is None else seen
+    if id(obj) in seen or depth > 4:
+        return None
+    seen.add(id(obj))
+    if isinstance(obj, rt.InferenceSession):
+        return obj.get_providers()[0]
+    for v in getattr(obj, "__dict__", {}).values():
+        if (found := _session_provider(v, depth + 1, seen)):
+            return found
+    return None
 
 
 class FakeTranscriber:
