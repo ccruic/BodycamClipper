@@ -86,7 +86,7 @@
       "hardenedRuntime": false,
       "notarize": false,
       "category": "public.app-category.video",
-      "identity": "-",
+      "identity": null,
       "artifactName": "Bodycam-Clipper-${version}-mac-arm64.${ext}",
       "icon": "build/icon.icns"
     },

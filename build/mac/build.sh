@@ -76,6 +76,8 @@ step 4 "Engine code"
 rm -rf "$STAGE/backend"; mkdir -p "$STAGE/backend"
 cp -R "$ROOT/backend/app" "$STAGE/backend/app"
 find "$STAGE/backend" -name __pycache__ -type d -prune -exec rm -rf {} +
+# pre-compile so the app starts faster and never writes into its own (signed) bundle
+"$PY" -m compileall -q -j 0 "$STAGE/python/lib" >/dev/null 2>&1 || true
 
 # 5. ffmpeg -----------------------------------------------------------------------------------
 step 5 "ffmpeg"
@@ -130,12 +132,23 @@ cd "$ROOT/desktop"
 npm install --no-audit --no-fund
 node -e "require('electron')" >/dev/null 2>&1 || bash "$ROOT/fix-electron.sh"
 npm run build
-# Signing opens the bundle's ~30,000 files concurrently; macOS's default limit (256) is too low
-ulimit -n 65536 2>/dev/null || ulimit -n 10240 2>/dev/null || true
-echo "  open-file limit: $(ulimit -n)"
 VER=()
 [ -z "${APP_VERSION:-}" ] || VER=("-c.extraMetadata.version=$APP_VERSION")
-npx --no-install electron-builder --mac dmg --arm64 --publish never ${VER[@]+"${VER[@]}"}
+# electron-builder's own signing opens every file in the bundle at once (tens of thousands with
+# PyTorch) and fails with "too many open files", so: build the .app unsigned, sign it here, then
+# make the disk image from the signed app.
+rm -rf "$BUILD/out/mac-arm64"
+npx --no-install electron-builder --mac dir --arm64 --publish never -c.mac.identity=null ${VER[@]+"${VER[@]}"}
+APP="$BUILD/out/mac-arm64/Bodycam Clipper.app"
+[ -d "$APP" ] || fail "The app wasn't made (see the messages above)."
+echo "  signing (ad-hoc)"
+# the engine's programs and libraries first (Apple Silicon only runs signed code), then the app
+{ find "$APP/Contents/Resources" -type f \( -name '*.so' -o -name '*.dylib' \) -print0
+  find "$APP/Contents/Resources/python/bin" "$APP/Contents/Resources/ffmpeg" -type f -perm -u+x -print0
+} | xargs -0 file | grep 'Mach-O' | grep -v '(for architecture' | cut -d: -f1 | tr '\n' '\0' | xargs -0 -n 50 -P 4 codesign --force -s - >/dev/null
+codesign --force --deep -s - "$APP"
+codesign --verify --deep --strict "$APP" || fail "The signed app didn't verify."
+npx --no-install electron-builder --mac dmg --arm64 --publish never --prepackaged "$APP" -c.mac.identity=null ${VER[@]+"${VER[@]}"}
 
 DMG="$(ls -t "$BUILD"/out/Bodycam-Clipper-*-mac-arm64.dmg 2>/dev/null | head -1)"
 [ -n "$DMG" ] || fail "The disk image wasn't made (see the messages above)."
